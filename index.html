@@ -1,0 +1,2391 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>סדר יום - תואר שני</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #0f1419;
+    --bg-card: #1a1f2e;
+    --bg-elevated: #232938;
+    --bg-hover: #2a3142;
+    --border: #2d3548;
+    --border-light: #3a4358;
+    --text: #e8ecf4;
+    --text-muted: #8b95a8;
+    --text-dim: #5d6679;
+    --accent: #7c5cff;
+    --accent-dim: #5b3fd9;
+    --accent-light: #a78bfa;
+    --green: #22c55e;
+    --red: #ef4444;
+    --amber: #f59e0b;
+    --blue: #3b82f6;
+    --pink: #ec4899;
+    --teal: #14b8a6;
+    --orange: #f97316;
+  }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Heebo', Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  .app { display: flex; min-height: 100vh; }
+
+  /* Sidebar */
+  .sidebar {
+    width: 230px;
+    background: var(--bg-card);
+    border-left: 1px solid var(--border);
+    padding: 20px 0;
+    flex-shrink: 0;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+  }
+  .logo {
+    padding: 0 20px 16px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 12px;
+  }
+  .logo h1 { font-size: 17px; font-weight: 600; letter-spacing: -0.3px; }
+  .logo p { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+  .now-box {
+    margin: 0 12px 12px;
+    padding: 10px 12px;
+    background: linear-gradient(135deg, var(--accent), var(--accent-dim));
+    border-radius: 8px;
+    font-size: 12px;
+  }
+  .now-box .label { font-size: 10px; opacity: 0.85; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px; }
+  .now-box .title { font-weight: 600; font-size: 13px; }
+  .now-box .time { font-size: 11px; opacity: 0.9; margin-top: 2px; }
+
+  .nav-item {
+    padding: 10px 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    font-size: 13px;
+    color: var(--text-muted);
+    border-right: 2px solid transparent;
+    transition: all 0.15s;
+  }
+  .nav-item:hover { background: var(--bg-hover); color: var(--text); }
+  .nav-item.active {
+    background: var(--bg-elevated);
+    color: var(--accent-light);
+    border-right-color: var(--accent);
+  }
+  .nav-section {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: var(--text-dim);
+    padding: 12px 20px 4px;
+    font-weight: 600;
+  }
+
+  /* Main */
+  .main { flex: 1; padding: 22px 28px; overflow-x: hidden; min-width: 0; }
+  .page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .page-title { font-size: 22px; font-weight: 600; letter-spacing: -0.3px; }
+  .page-subtitle { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+
+  /* Buttons */
+  .btn {
+    background: var(--accent);
+    color: white;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.15s;
+    font-family: inherit;
+  }
+  .btn:hover { background: var(--accent-dim); }
+  .btn-secondary {
+    background: var(--bg-elevated);
+    color: var(--text);
+    border: 1px solid var(--border-light);
+  }
+  .btn-secondary:hover { background: var(--bg-hover); }
+  .btn-danger { background: var(--red); }
+  .btn-danger:hover { background: #dc2626; }
+  .btn-sm { padding: 5px 10px; font-size: 12px; }
+  .btn-icon {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    padding: 6px 10px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 12px;
+  }
+  .btn-icon:hover { background: var(--bg-hover); color: var(--text); }
+
+  /* Cards */
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 18px;
+    margin-bottom: 14px;
+  }
+  .card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .card-title { font-size: 15px; font-weight: 600; }
+  .card-subtitle { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+
+  /* Pages */
+  .page { display: none; }
+  .page.active { display: block; animation: fadeIn 0.2s; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* Forms */
+  .form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin-bottom: 10px; }
+  label { display: block; font-size: 12px; color: var(--text-muted); margin-bottom: 4px; }
+  input, select, textarea {
+    width: 100%;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 8px 10px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-family: inherit;
+  }
+  input:focus, select:focus, textarea:focus {
+    outline: none;
+    border-color: var(--accent);
+  }
+  textarea { resize: vertical; min-height: 70px; }
+  input[type="color"] { padding: 2px; height: 36px; }
+
+  /* ============ TIMETABLE ============ */
+  .timetable-wrapper { overflow-x: auto; background: var(--bg-card); border-radius: 8px; border: 1px solid var(--border); }
+  .timetable {
+    display: grid;
+    grid-template-columns: 60px repeat(7, minmax(110px, 1fr));
+    min-width: 900px;
+  }
+  .tt-header {
+    background: var(--bg-elevated);
+    padding: 10px 6px;
+    text-align: center;
+    font-size: 12px;
+    font-weight: 600;
+    border-bottom: 1px solid var(--border);
+    border-right: 1px solid var(--border);
+  }
+  .tt-time {
+    padding: 4px 6px;
+    text-align: center;
+    font-size: 11px;
+    color: var(--text-muted);
+    border-bottom: 1px solid var(--border);
+    border-right: 1px solid var(--border);
+    background: var(--bg-card);
+    height: 70px;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding-top: 6px;
+  }
+  .tt-cell {
+    border-bottom: 1px solid var(--border);
+    border-right: 1px solid var(--border);
+    height: 70px;
+    position: relative;
+    cursor: pointer;
+    transition: background 0.1s;
+  }
+  .tt-cell:hover { background: var(--bg-hover); }
+  .tt-cell.today { background: rgba(124, 92, 255, 0.06); }
+  .tt-event {
+    position: absolute;
+    inset: 2px;
+    border-radius: 5px;
+    padding: 5px 7px;
+    font-size: 11px;
+    color: white;
+    overflow: hidden;
+    cursor: pointer;
+    border-right: 3px solid rgba(0,0,0,0.25);
+  }
+  .tt-event-title { font-weight: 600; font-size: 12px; line-height: 1.2; }
+  .tt-event-detail { font-size: 10px; opacity: 0.9; margin-top: 2px; line-height: 1.1; }
+
+  /* ============ CALENDAR ============ */
+  .cal-controls {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .cal-month-title { font-size: 18px; font-weight: 600; }
+  .cal-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 2px;
+    background: var(--border);
+    border-radius: 6px;
+    overflow: hidden;
+  }
+  .cal-day-header {
+    background: var(--bg-elevated);
+    padding: 8px 6px;
+    text-align: center;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .cal-day {
+    background: var(--bg-card);
+    padding: 6px 8px;
+    min-height: 80px;
+    cursor: pointer;
+    transition: background 0.15s;
+    position: relative;
+    overflow: hidden;
+  }
+  .cal-day:hover { background: var(--bg-hover); }
+  .cal-day.other-month { opacity: 0.3; }
+  .cal-day.today { background: rgba(124, 92, 255, 0.15); border: 1px solid var(--accent); }
+  .cal-day.shabbat { background: rgba(245, 158, 11, 0.05); }
+  .cal-day-number { font-size: 14px; font-weight: 600; }
+  .cal-day-hebrew { font-size: 9px; color: var(--text-muted); margin-top: -2px; }
+  .cal-day-events { margin-top: 4px; display: flex; flex-direction: column; gap: 2px; }
+  .cal-event-pill {
+    font-size: 10px;
+    padding: 1px 5px;
+    border-radius: 3px;
+    color: white;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    line-height: 1.4;
+  }
+  .cal-holiday {
+    background: var(--orange);
+    color: white;
+    font-size: 9px;
+    padding: 1px 4px;
+    border-radius: 3px;
+    margin-top: 2px;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    font-weight: 500;
+  }
+
+  /* ============ DAILY PLANNER ============ */
+  .day-grid { display: grid; gap: 4px; }
+  .day-slot {
+    display: grid;
+    grid-template-columns: 60px 1fr;
+    gap: 8px;
+    padding: 6px 0;
+    border-bottom: 1px solid var(--border);
+    align-items: stretch;
+    min-height: 50px;
+  }
+  .day-time { font-size: 12px; color: var(--text-muted); padding-top: 4px; font-weight: 500; }
+  .day-content {
+    padding: 6px 10px;
+    border-radius: 6px;
+    background: var(--bg-elevated);
+    cursor: pointer;
+    border-right: 3px solid transparent;
+    min-height: 40px;
+    transition: background 0.1s;
+  }
+  .day-content:hover { background: var(--bg-hover); }
+  .day-content.empty { background: transparent; border: 1px dashed var(--border); color: var(--text-dim); font-size: 12px; display: flex; align-items: center; justify-content: center; }
+  .day-content.has-event { border-right-color: var(--accent); }
+  .day-event-title { font-weight: 500; font-size: 13px; }
+  .day-event-meta { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+  .day-event-task { background: var(--bg-elevated); border-right-color: var(--green); }
+  .day-event-class { color: white; }
+
+  /* ============ TASKS ============ */
+  .task-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    background: var(--bg-elevated);
+    border-radius: 6px;
+    margin-bottom: 6px;
+    border-right: 3px solid var(--accent);
+  }
+  .task-item.done { opacity: 0.5; border-right-color: var(--green); }
+  .task-item.done .task-title { text-decoration: line-through; }
+  .task-checkbox {
+    width: 18px; height: 18px;
+    border: 2px solid var(--border-light);
+    border-radius: 4px;
+    cursor: pointer;
+    flex-shrink: 0;
+    background: transparent;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--green);
+    font-size: 12px;
+    font-weight: bold;
+  }
+  .task-checkbox.checked { background: var(--green); border-color: var(--green); color: white; }
+  .task-content { flex: 1; min-width: 0; }
+  .task-title { font-size: 13px; font-weight: 500; }
+  .task-meta { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+  .task-priority {
+    display: inline-block;
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    margin-left: 4px;
+    vertical-align: middle;
+  }
+  .priority-high { background: var(--red); }
+  .priority-med { background: var(--amber); }
+  .priority-low { background: var(--text-dim); }
+
+  /* ============ COURSES ============ */
+  .course-card {
+    border-right: 4px solid;
+    padding: 14px 16px;
+    background: var(--bg-elevated);
+    border-radius: 6px;
+    margin-bottom: 8px;
+  }
+  .course-name { font-size: 15px; font-weight: 600; margin-bottom: 4px; }
+  .course-meta { font-size: 12px; color: var(--text-muted); }
+  .course-links { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .course-link {
+    font-size: 11px;
+    background: var(--bg-card);
+    padding: 3px 8px;
+    border-radius: 10px;
+    color: var(--accent-light);
+    text-decoration: none;
+    border: 1px solid var(--border);
+  }
+  .course-link:hover { background: var(--accent); color: white; }
+
+  /* ============ DASHBOARD LINKS ============ */
+  .links-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 10px; }
+  .link-tile {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 18px 12px;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    text-decoration: none;
+    color: var(--text);
+    transition: all 0.15s;
+    cursor: pointer;
+    text-align: center;
+    gap: 8px;
+    position: relative;
+  }
+  .link-tile:hover { background: var(--bg-hover); border-color: var(--accent); transform: translateY(-2px); }
+  .link-icon {
+    width: 40px; height: 40px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    color: white;
+    font-weight: 600;
+  }
+  .link-name { font-size: 13px; font-weight: 500; }
+  .link-desc { font-size: 11px; color: var(--text-muted); }
+  .link-delete {
+    position: absolute;
+    top: 4px;
+    left: 4px;
+    background: var(--red);
+    color: white;
+    border: none;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    font-size: 11px;
+    cursor: pointer;
+    display: none;
+  }
+  .link-tile:hover .link-delete { display: block; }
+
+  /* ============ HOLIDAYS ============ */
+  .holiday-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 12px;
+    background: var(--bg-elevated);
+    border-radius: 6px;
+    margin-bottom: 6px;
+    border-right: 3px solid var(--orange);
+  }
+  .holiday-name { font-weight: 500; font-size: 13px; }
+  .holiday-date { font-size: 12px; color: var(--text-muted); }
+  .holiday-days { font-size: 11px; color: var(--text-dim); }
+
+  /* ============ STATS ============ */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .stat {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px;
+  }
+  .stat-label { font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+  .stat-value { font-size: 20px; font-weight: 600; letter-spacing: -0.3px; }
+  .stat-detail { font-size: 11px; color: var(--text-muted); margin-top: 4px; }
+
+  /* ============ MODAL ============ */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.6);
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .modal-overlay.active { display: flex; }
+  .modal {
+    background: var(--bg-card);
+    border: 1px solid var(--border-light);
+    border-radius: 10px;
+    padding: 22px;
+    width: 100%;
+    max-width: 540px;
+    max-height: 90vh;
+    overflow-y: auto;
+  }
+  .modal-title { font-size: 16px; font-weight: 600; margin-bottom: 14px; }
+  .modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 14px; }
+
+  /* Misc */
+  .empty-state { text-align: center; padding: 30px 20px; color: var(--text-muted); font-size: 13px; }
+  .badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-size: 10px;
+    font-weight: 500;
+  }
+  .badge-info { background: rgba(124, 92, 255, 0.2); color: var(--accent-light); }
+  .badge-success { background: rgba(34, 197, 94, 0.2); color: var(--green); }
+  .badge-warn { background: rgba(245, 158, 11, 0.2); color: var(--amber); }
+  .toggle-mobile { display: none; }
+  hr { border: none; border-top: 1px solid var(--border); margin: 12px 0; }
+
+  @media (max-width: 768px) {
+    .sidebar { position: fixed; right: -230px; transition: right 0.2s; z-index: 50; }
+    .sidebar.open { right: 0; }
+    .main { padding: 14px; }
+    .toggle-mobile { display: inline-block; }
+    .timetable { min-width: 760px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <nav class="sidebar" id="sidebar">
+    <div class="logo">
+      <h1>📚 סדר יום</h1>
+      <p>תואר שני · ניהול שוטף</p>
+    </div>
+
+    <div class="now-box" id="nowBox">
+      <div class="label">מה עכשיו</div>
+      <div class="title" id="nowTitle">—</div>
+      <div class="time" id="nowTime">—</div>
+    </div>
+
+    <div class="nav-section">תכנון יומי</div>
+    <div class="nav-item active" data-page="today"><span>📍</span><span>היום</span></div>
+    <div class="nav-item" data-page="timetable"><span>🗓️</span><span>מערכת שעות</span></div>
+    <div class="nav-item" data-page="calendar"><span>📅</span><span>יומן עד 2028</span></div>
+
+    <div class="nav-section">ניהול</div>
+    <div class="nav-item" data-page="tasks"><span>✅</span><span>משימות</span></div>
+    <div class="nav-item" data-page="courses"><span>📖</span><span>קורסים</span></div>
+    <div class="nav-item" data-page="holidays"><span>🕯️</span><span>חגים וחופשות</span></div>
+
+    <div class="nav-section">קישורים</div>
+    <div class="nav-item" data-page="links"><span>🔗</span><span>דאשבורד אתרים</span></div>
+
+    <div class="nav-section">כלים</div>
+    <div class="nav-item" data-page="weekly"><span>🎯</span><span>סידור שבוע</span></div>
+    <div class="nav-item" data-page="settings"><span>⚙️</span><span>הגדרות</span></div>
+  </nav>
+
+  <main class="main">
+
+    <!-- ============ TODAY ============ -->
+    <div class="page active" id="page-today">
+      <div class="page-header">
+        <div>
+          <div class="page-title" id="todayTitle">היום</div>
+          <div class="page-subtitle" id="todayDate">—</div>
+        </div>
+        <div style="display: flex; gap: 8px;">
+          <button class="btn-secondary btn" onclick="changeDay(-1)">◄ אתמול</button>
+          <button class="btn-secondary btn" onclick="goToToday()">היום</button>
+          <button class="btn-secondary btn" onclick="changeDay(1)">מחר ►</button>
+        </div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat">
+          <div class="stat-label">שיעורים היום</div>
+          <div class="stat-value" id="todayClasses">0</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">משימות פעילות</div>
+          <div class="stat-value" id="todayTasks">0</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">תאריך עברי</div>
+          <div class="stat-value" id="todayHebrew" style="font-size: 16px;">—</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">חג היום</div>
+          <div class="stat-value" id="todayHoliday" style="font-size: 14px;">—</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">סדר היום</div>
+            <div class="card-subtitle">לחץ על שעה ריקה כדי להוסיף אירוע</div>
+          </div>
+          <button class="btn btn-sm" onclick="addEventToday()">+ הוסף</button>
+        </div>
+        <div class="day-grid" id="dayGrid"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">משימות היום</div>
+          </div>
+          <button class="btn btn-sm" onclick="addTaskToday()">+ משימה</button>
+        </div>
+        <div id="todayTasksList"></div>
+      </div>
+    </div>
+
+    <!-- ============ TIMETABLE ============ -->
+    <div class="page" id="page-timetable">
+      <div class="page-header">
+        <div>
+          <div class="page-title">מערכת שעות שבועית</div>
+          <div class="page-subtitle">לחץ על תא ריק להוספת שיעור</div>
+        </div>
+        <div style="display: flex; gap: 8px;">
+          <button class="btn-secondary btn" onclick="importICS()">📥 ייבא ICS</button>
+          <button class="btn" onclick="addClass()">+ שיעור</button>
+        </div>
+      </div>
+
+      <div class="timetable-wrapper">
+        <div class="timetable" id="timetable"></div>
+      </div>
+
+      <div class="card" style="margin-top: 14px;">
+        <div class="card-header">
+          <div class="card-title">💡 איך לייבא מערכת שעות מבר אילן</div>
+        </div>
+        <ol style="padding-right: 20px; line-height: 1.8; font-size: 13px; color: var(--text-muted);">
+          <li>היכנס ל-<a href="https://inbar.biu.ac.il/" target="_blank" style="color: var(--accent-light);">inbar.biu.ac.il</a></li>
+          <li>גש ל"מערכת שעות אישית"</li>
+          <li>חפש אופציה "ייצוא ליומן" או "Export to iCal"</li>
+          <li>הורד את הקובץ (.ics)</li>
+          <li>לחץ כאן על "ייבא ICS" והעלה אותו</li>
+        </ol>
+        <div class="empty-state" style="padding: 12px; font-size: 12px;">
+          ⚠️ אם בר אילן לא מציעה ייצוא ICS, הוסף את הקורסים ידנית - זו פעולה חד-פעמית בכל סמסטר.
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ CALENDAR ============ -->
+    <div class="page" id="page-calendar">
+      <div class="page-header">
+        <div>
+          <div class="page-title">יומן</div>
+          <div class="page-subtitle">תאריכים, חגים ואירועים עד סוף 2028</div>
+        </div>
+        <div style="display: flex; gap: 8px;">
+          <select id="yearSelect" onchange="changeYear()">
+          </select>
+        </div>
+      </div>
+
+      <div class="cal-controls">
+        <button class="btn-secondary btn" onclick="changeMonth(-1)">◄ חודש קודם</button>
+        <div class="cal-month-title" id="monthTitle">—</div>
+        <button class="btn-secondary btn" onclick="changeMonth(1)">חודש הבא ►</button>
+      </div>
+
+      <div class="cal-grid" id="calGrid"></div>
+
+      <div class="card" style="margin-top: 14px;">
+        <div class="card-title">חגים בחודש זה</div>
+        <div id="monthHolidays" style="margin-top: 10px;"></div>
+      </div>
+    </div>
+
+    <!-- ============ TASKS ============ -->
+    <div class="page" id="page-tasks">
+      <div class="page-header">
+        <div>
+          <div class="page-title">משימות</div>
+          <div class="page-subtitle">כל המשימות במקום אחד</div>
+        </div>
+        <button class="btn" onclick="addTask()">+ משימה חדשה</button>
+      </div>
+
+      <div class="card" style="padding: 12px;">
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+          <button class="btn-icon task-filter active" data-filter="active">פעילות</button>
+          <button class="btn-icon task-filter" data-filter="today">היום</button>
+          <button class="btn-icon task-filter" data-filter="week">השבוע</button>
+          <button class="btn-icon task-filter" data-filter="overdue">באיחור</button>
+          <button class="btn-icon task-filter" data-filter="done">הושלמו</button>
+          <button class="btn-icon task-filter" data-filter="all">הכל</button>
+        </div>
+      </div>
+
+      <div id="tasksList"></div>
+    </div>
+
+    <!-- ============ COURSES ============ -->
+    <div class="page" id="page-courses">
+      <div class="page-header">
+        <div>
+          <div class="page-title">קורסים</div>
+          <div class="page-subtitle">פרטי הקורסים, מרצים, קישורים</div>
+        </div>
+        <button class="btn" onclick="addCourse()">+ קורס חדש</button>
+      </div>
+      <div id="coursesList"></div>
+    </div>
+
+    <!-- ============ HOLIDAYS ============ -->
+    <div class="page" id="page-holidays">
+      <div class="page-header">
+        <div>
+          <div class="page-title">חגים וחופשות</div>
+          <div class="page-subtitle">כל החגים והמועדים שעוד לפנינו</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">חגים יהודיים</div>
+        </div>
+        <div id="jewishHolidays"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">ימים לאומיים</div>
+        </div>
+        <div id="nationalHolidays"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">חופשות אקדמיות</div>
+        </div>
+        <div id="academicBreaks"></div>
+      </div>
+    </div>
+
+    <!-- ============ LINKS ============ -->
+    <div class="page" id="page-links">
+      <div class="page-header">
+        <div>
+          <div class="page-title">דאשבורד אתרים</div>
+          <div class="page-subtitle">כל הקישורים החשובים בלחיצה אחת</div>
+        </div>
+        <button class="btn" onclick="addLink()">+ קישור</button>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><div class="card-title">🎓 בר אילן</div></div>
+        <div class="links-grid" id="biuLinks"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><div class="card-title">📧 כלים</div></div>
+        <div class="links-grid" id="toolsLinks"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><div class="card-title">⭐ קישורים מותאמים</div></div>
+        <div class="links-grid" id="customLinks"></div>
+      </div>
+    </div>
+
+    <!-- ============ WEEKLY PLANNING ============ -->
+    <div class="page" id="page-weekly">
+      <div class="page-header">
+        <div>
+          <div class="page-title">סידור שבוע</div>
+          <div class="page-subtitle">15 דקות במוצ"ש שמסדרות את כל השבוע</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">📋 רשימת בדיקה שבועית</div>
+        </div>
+        <div id="weeklyChecklist"></div>
+        <div style="margin-top: 12px; display: flex; gap: 8px;">
+          <button class="btn-secondary btn btn-sm" onclick="resetWeekly()">איפוס לשבוע חדש</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">השבוע במבט-על</div>
+        </div>
+        <div id="weekOverview"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">📝 הערות לשבוע</div>
+        </div>
+        <textarea id="weeklyNotes" rows="6" placeholder="מטרות לשבוע, דברים שצריך לזכור..." onchange="saveWeeklyNotes()"></textarea>
+      </div>
+    </div>
+
+    <!-- ============ SETTINGS ============ -->
+    <div class="page" id="page-settings">
+      <div class="page-header">
+        <div>
+          <div class="page-title">הגדרות</div>
+          <div class="page-subtitle">התאמה אישית, ייבוא וייצוא</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><div class="card-title">הגדרות תצוגה</div></div>
+        <div class="form-row">
+          <div>
+            <label>שעת התחלה במערכת</label>
+            <input type="number" id="setStartHour" min="6" max="14" value="8" onchange="saveSettings(); renderTimetable();">
+          </div>
+          <div>
+            <label>שעת סיום במערכת</label>
+            <input type="number" id="setEndHour" min="14" max="23" value="22" onchange="saveSettings(); renderTimetable();">
+          </div>
+          <div>
+            <label>השם שלך</label>
+            <input type="text" id="setName" placeholder="ישראל ישראלי" onchange="saveSettings();">
+          </div>
+          <div>
+            <label>אוניברסיטה / מוסד</label>
+            <input type="text" id="setUni" placeholder="בר אילן" onchange="saveSettings();">
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><div class="card-title">ניהול נתונים</div></div>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+          <button class="btn-secondary btn" onclick="exportData()">📥 ייצוא JSON (גיבוי)</button>
+          <button class="btn-secondary btn" onclick="document.getElementById('importJsonFile').click()">📂 ייבוא JSON</button>
+          <input type="file" id="importJsonFile" style="display:none" accept=".json" onchange="importData(event)">
+          <button class="btn-secondary btn" onclick="document.getElementById('importIcsFile').click()">📅 ייבוא ICS</button>
+          <input type="file" id="importIcsFile" style="display:none" accept=".ics" onchange="importIcsFile(event)">
+          <button class="btn-danger btn" onclick="resetAll()">🗑️ איפוס מלא</button>
+        </div>
+        <div style="margin-top: 10px; font-size: 12px; color: var(--text-muted);">
+          💡 הנתונים נשמרים אוטומטית בדפדפן. ייצא JSON בכל שבוע לגיבוי.
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><div class="card-title">ℹ️ אודות</div></div>
+        <div style="font-size: 13px; line-height: 1.7; color: var(--text-muted);">
+          האפליקציה הזאת רצה במאה אחוז במחשב שלך. לא נשלח שום מידע לשרת חיצוני.<br>
+          זו אפליקציה גמישה - תוכל לערוך אותה ולהוסיף פיצ'רים בכל עת. הקוד פתוח בקובץ HTML יחיד.<br>
+          <strong>טיפ:</strong> ב-Chrome אפשר ללחוץ על תפריט ⋮ ← "התקן את האפליקציה" כדי לקבל אייקון בשולחן עבודה.
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal" id="modalContent"></div>
+</div>
+
+<script>
+// ===========================================================
+//   STATE
+// ===========================================================
+const STORAGE_KEY = 'student_app_v1';
+
+const defaultLinks = {
+  biu: [
+    { id: 'inbar', name: 'אינ-בר', desc: 'מערכת אישית', url: 'https://inbar.biu.ac.il/', icon: 'IB', color: '#1e3a8a' },
+    { id: 'moodle', name: 'Moodle', desc: 'למידה מקוונת', url: 'https://moodle24.biu.ac.il/', icon: 'M', color: '#f97316' },
+    { id: 'biumail', name: 'מייל בר אילן', desc: 'דוא"ל מוסדי', url: 'https://mail.biu.ac.il/', icon: '@', color: '#22c55e' },
+    { id: 'biulibrary', name: 'ספריית בר אילן', desc: 'חיפוש ספרים', url: 'https://www.biu.ac.il/library', icon: '📚', color: '#8b5cf6' }
+  ],
+  tools: [
+    { id: 'gmail', name: 'Gmail', desc: 'דוא"ל אישי', url: 'https://mail.google.com/', icon: '@', color: '#dc2626' },
+    { id: 'gcal', name: 'Google Calendar', desc: 'יומן Google', url: 'https://calendar.google.com/', icon: '📅', color: '#1d4ed8' },
+    { id: 'gdrive', name: 'Google Drive', desc: 'קבצים בענן', url: 'https://drive.google.com/', icon: '☁️', color: '#0891b2' },
+    { id: 'gkeep', name: 'Google Keep', desc: 'פתקים', url: 'https://keep.google.com/', icon: '📝', color: '#facc15' },
+    { id: 'claude', name: 'Claude', desc: 'AI עוזר', url: 'https://claude.ai/', icon: 'C', color: '#7c5cff' },
+    { id: 'gemini', name: 'Gemini', desc: 'AI של Google', url: 'https://gemini.google.com/', icon: 'G', color: '#3b82f6' },
+    { id: 'chatgpt', name: 'ChatGPT', desc: 'OpenAI', url: 'https://chat.openai.com/', icon: 'AI', color: '#10a37f' }
+  ]
+};
+
+const defaultState = {
+  classes: [],
+  events: {},
+  tasks: [],
+  courses: [],
+  customLinks: [],
+  weeklyChecklist: [
+    { id: 1, text: 'עבר על מערכת השעות לשבוע הקרוב', done: false },
+    { id: 2, text: 'בדק שאין התנגשויות עם העבודה', done: false },
+    { id: 3, text: 'סקר משימות שצריך להשלים השבוע', done: false },
+    { id: 4, text: 'בדק שכל הקישורים החשובים עובדים', done: false },
+    { id: 5, text: 'סנכרן קבצים מהשבוע שעבר ל-Drive', done: false },
+    { id: 6, text: 'תכנן זמן ללמידה עצמאית', done: false },
+    { id: 7, text: 'בדק חגים ואירועים שמשפיעים על השבוע', done: false }
+  ],
+  weeklyNotes: '',
+  settings: {
+    startHour: 8,
+    endHour: 22,
+    name: '',
+    university: 'בר אילן'
+  }
+};
+
+let state = loadState();
+let currentDate = new Date();
+let viewDate = new Date();
+
+function loadState() {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      return { ...defaultState, ...parsed,
+        settings: { ...defaultState.settings, ...(parsed.settings || {}) }
+      };
+    }
+  } catch(e) { console.error('Failed to load:', e); }
+  return JSON.parse(JSON.stringify(defaultState));
+}
+
+function saveState() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+  catch(e) { console.error('Save failed:', e); }
+}
+
+// ===========================================================
+//   HEBREW CALENDAR & HOLIDAYS
+// ===========================================================
+// Hebrew holidays 2026-2028 (Gregorian dates, sourced manually for accuracy)
+// Format: 'YYYY-MM-DD': { name, type, isHoliday }
+const HOLIDAYS = {
+  // === 2026 ===
+  '2026-03-03': { name: 'תענית אסתר', type: 'fast' },
+  '2026-03-04': { name: 'פורים', type: 'jewish' },
+  '2026-03-05': { name: 'שושן פורים', type: 'jewish' },
+  '2026-04-02': { name: 'ערב פסח', type: 'erev' },
+  '2026-04-03': { name: 'פסח (יום ראשון)', type: 'jewish_major' },
+  '2026-04-04': { name: 'חול המועד פסח', type: 'jewish_minor' },
+  '2026-04-05': { name: 'חול המועד פסח', type: 'jewish_minor' },
+  '2026-04-06': { name: 'חול המועד פסח', type: 'jewish_minor' },
+  '2026-04-07': { name: 'חול המועד פסח', type: 'jewish_minor' },
+  '2026-04-08': { name: 'חול המועד פסח', type: 'jewish_minor' },
+  '2026-04-09': { name: 'שביעי של פסח', type: 'jewish_major' },
+  '2026-04-13': { name: 'יום השואה', type: 'national' },
+  '2026-04-21': { name: 'יום הזיכרון', type: 'national' },
+  '2026-04-22': { name: 'יום העצמאות', type: 'national' },
+  '2026-05-05': { name: 'ל"ג בעומר', type: 'jewish' },
+  '2026-05-15': { name: 'יום ירושלים', type: 'national' },
+  '2026-05-21': { name: 'ערב שבועות', type: 'erev' },
+  '2026-05-22': { name: 'שבועות', type: 'jewish_major' },
+  '2026-07-02': { name: 'צום י"ז בתמוז', type: 'fast' },
+  '2026-07-23': { name: 'תשעה באב', type: 'fast' },
+  '2026-09-11': { name: 'ערב ראש השנה', type: 'erev' },
+  '2026-09-12': { name: 'ראש השנה', type: 'jewish_major' },
+  '2026-09-13': { name: 'ראש השנה ב\'', type: 'jewish_major' },
+  '2026-09-14': { name: 'צום גדליה', type: 'fast' },
+  '2026-09-20': { name: 'ערב יום כיפור', type: 'erev' },
+  '2026-09-21': { name: 'יום כיפור', type: 'jewish_major' },
+  '2026-09-25': { name: 'ערב סוכות', type: 'erev' },
+  '2026-09-26': { name: 'סוכות (יום ראשון)', type: 'jewish_major' },
+  '2026-09-27': { name: 'חול המועד סוכות', type: 'jewish_minor' },
+  '2026-09-28': { name: 'חול המועד סוכות', type: 'jewish_minor' },
+  '2026-09-29': { name: 'חול המועד סוכות', type: 'jewish_minor' },
+  '2026-09-30': { name: 'חול המועד סוכות', type: 'jewish_minor' },
+  '2026-10-01': { name: 'חול המועד סוכות', type: 'jewish_minor' },
+  '2026-10-02': { name: 'הושענא רבה', type: 'jewish_minor' },
+  '2026-10-03': { name: 'שמחת תורה', type: 'jewish_major' },
+  '2026-12-04': { name: 'חנוכה (נר ראשון)', type: 'jewish' },
+  '2026-12-05': { name: 'חנוכה', type: 'jewish' },
+  '2026-12-06': { name: 'חנוכה', type: 'jewish' },
+  '2026-12-07': { name: 'חנוכה', type: 'jewish' },
+  '2026-12-08': { name: 'חנוכה', type: 'jewish' },
+  '2026-12-09': { name: 'חנוכה', type: 'jewish' },
+  '2026-12-10': { name: 'חנוכה', type: 'jewish' },
+  '2026-12-11': { name: 'חנוכה (נר שמיני)', type: 'jewish' },
+  // === 2027 ===
+  '2027-02-22': { name: 'תענית אסתר', type: 'fast' },
+  '2027-02-23': { name: 'פורים', type: 'jewish' },
+  '2027-02-24': { name: 'שושן פורים', type: 'jewish' },
+  '2027-04-21': { name: 'ערב פסח', type: 'erev' },
+  '2027-04-22': { name: 'פסח (יום ראשון)', type: 'jewish_major' },
+  '2027-04-23': { name: 'חול המועד פסח', type: 'jewish_minor' },
+  '2027-04-24': { name: 'חול המועד פסח', type: 'jewish_minor' },
+  '2027-04-25': { name: 'חול המועד פסח', type: 'jewish_minor' },
+  '2027-04-26': { name: 'חול המועד פסח', type: 'jewish_minor' },
+  '2027-04-27': { name: 'חול המועד פסח', type: 'jewish_minor' },
+  '2027-04-28': { name: 'שביעי של פסח', type: 'jewish_major' },
+  '2027-05-04': { name: 'יום השואה', type: 'national' },
+  '2027-05-11': { name: 'יום הזיכרון', type: 'national' },
+  '2027-05-12': { name: 'יום העצמאות', type: 'national' },
+  '2027-05-25': { name: 'ל"ג בעומר', type: 'jewish' },
+  '2027-06-04': { name: 'יום ירושלים', type: 'national' },
+  '2027-06-10': { name: 'ערב שבועות', type: 'erev' },
+  '2027-06-11': { name: 'שבועות', type: 'jewish_major' },
+  '2027-07-22': { name: 'צום י"ז בתמוז', type: 'fast' },
+  '2027-08-12': { name: 'תשעה באב', type: 'fast' },
+  '2027-10-01': { name: 'ערב ראש השנה', type: 'erev' },
+  '2027-10-02': { name: 'ראש השנה', type: 'jewish_major' },
+  '2027-10-03': { name: 'ראש השנה ב\'', type: 'jewish_major' },
+  '2027-10-04': { name: 'צום גדליה', type: 'fast' },
+  '2027-10-10': { name: 'ערב יום כיפור', type: 'erev' },
+  '2027-10-11': { name: 'יום כיפור', type: 'jewish_major' },
+  '2027-10-15': { name: 'ערב סוכות', type: 'erev' },
+  '2027-10-16': { name: 'סוכות (יום ראשון)', type: 'jewish_major' },
+  '2027-10-17': { name: 'חול המועד סוכות', type: 'jewish_minor' },
+  '2027-10-18': { name: 'חול המועד סוכות', type: 'jewish_minor' },
+  '2027-10-19': { name: 'חול המועד סוכות', type: 'jewish_minor' },
+  '2027-10-20': { name: 'חול המועד סוכות', type: 'jewish_minor' },
+  '2027-10-21': { name: 'חול המועד סוכות', type: 'jewish_minor' },
+  '2027-10-22': { name: 'הושענא רבה', type: 'jewish_minor' },
+  '2027-10-23': { name: 'שמחת תורה', type: 'jewish_major' },
+  '2027-12-24': { name: 'חנוכה (נר ראשון)', type: 'jewish' },
+  '2027-12-25': { name: 'חנוכה', type: 'jewish' },
+  '2027-12-26': { name: 'חנוכה', type: 'jewish' },
+  '2027-12-27': { name: 'חנוכה', type: 'jewish' },
+  '2027-12-28': { name: 'חנוכה', type: 'jewish' },
+  '2027-12-29': { name: 'חנוכה', type: 'jewish' },
+  '2027-12-30': { name: 'חנוכה', type: 'jewish' },
+  '2027-12-31': { name: 'חנוכה (נר שמיני)', type: 'jewish' },
+  // === 2028 ===
+  '2028-03-12': { name: 'תענית אסתר', type: 'fast' },
+  '2028-03-13': { name: 'פורים', type: 'jewish' },
+  '2028-03-14': { name: 'שושן פורים', type: 'jewish' },
+  '2028-04-10': { name: 'ערב פסח', type: 'erev' },
+  '2028-04-11': { name: 'פסח (יום ראשון)', type: 'jewish_major' },
+  '2028-04-12': { name: 'חול המועד פסח', type: 'jewish_minor' },
+  '2028-04-13': { name: 'חול המועד פסח', type: 'jewish_minor' },
+  '2028-04-14': { name: 'חול המועד פסח', type: 'jewish_minor' },
+  '2028-04-15': { name: 'חול המועד פסח', type: 'jewish_minor' },
+  '2028-04-16': { name: 'חול המועד פסח', type: 'jewish_minor' },
+  '2028-04-17': { name: 'שביעי של פסח', type: 'jewish_major' },
+  '2028-04-23': { name: 'יום השואה', type: 'national' },
+  '2028-05-01': { name: 'יום הזיכרון', type: 'national' },
+  '2028-05-02': { name: 'יום העצמאות', type: 'national' },
+  '2028-05-14': { name: 'ל"ג בעומר', type: 'jewish' },
+  '2028-05-24': { name: 'יום ירושלים', type: 'national' },
+  '2028-05-30': { name: 'ערב שבועות', type: 'erev' },
+  '2028-05-31': { name: 'שבועות', type: 'jewish_major' },
+  '2028-07-11': { name: 'צום י"ז בתמוז', type: 'fast' },
+  '2028-08-01': { name: 'תשעה באב', type: 'fast' },
+  '2028-09-20': { name: 'ערב ראש השנה', type: 'erev' },
+  '2028-09-21': { name: 'ראש השנה', type: 'jewish_major' },
+  '2028-09-22': { name: 'ראש השנה ב\'', type: 'jewish_major' },
+  '2028-09-24': { name: 'צום גדליה', type: 'fast' },
+  '2028-09-29': { name: 'ערב יום כיפור', type: 'erev' },
+  '2028-09-30': { name: 'יום כיפור', type: 'jewish_major' },
+  '2028-10-04': { name: 'ערב סוכות', type: 'erev' },
+  '2028-10-05': { name: 'סוכות (יום ראשון)', type: 'jewish_major' },
+  '2028-10-06': { name: 'חול המועד סוכות', type: 'jewish_minor' },
+  '2028-10-07': { name: 'חול המועד סוכות', type: 'jewish_minor' },
+  '2028-10-08': { name: 'חול המועד סוכות', type: 'jewish_minor' },
+  '2028-10-09': { name: 'חול המועד סוכות', type: 'jewish_minor' },
+  '2028-10-10': { name: 'חול המועד סוכות', type: 'jewish_minor' },
+  '2028-10-11': { name: 'הושענא רבה', type: 'jewish_minor' },
+  '2028-10-12': { name: 'שמחת תורה', type: 'jewish_major' },
+  '2028-12-12': { name: 'חנוכה (נר ראשון)', type: 'jewish' },
+  '2028-12-13': { name: 'חנוכה', type: 'jewish' },
+  '2028-12-14': { name: 'חנוכה', type: 'jewish' },
+  '2028-12-15': { name: 'חנוכה', type: 'jewish' },
+  '2028-12-16': { name: 'חנוכה', type: 'jewish' },
+  '2028-12-17': { name: 'חנוכה', type: 'jewish' },
+  '2028-12-18': { name: 'חנוכה', type: 'jewish' },
+  '2028-12-19': { name: 'חנוכה (נר שמיני)', type: 'jewish' }
+};
+
+// Academic breaks (BIU based - approximation)
+const ACADEMIC_BREAKS = [
+  { name: 'חופשת פסח (אקדמית)', start: '2026-04-01', end: '2026-04-12' },
+  { name: 'סוף סמסטר ב\' תשפ"ו', start: '2026-07-01', end: '2026-09-30' },
+  { name: 'תחילת שנה"ל תשפ"ז', start: '2026-10-25', end: '2026-10-25', single: true },
+  { name: 'חופשת חנוכה תשפ"ז', start: '2026-12-04', end: '2026-12-11' },
+  { name: 'חופשה בין סמסטרים תשפ"ז', start: '2027-01-31', end: '2027-02-28' },
+  { name: 'חופשת פסח תשפ"ז', start: '2027-04-19', end: '2027-04-30' },
+  { name: 'סוף סמסטר ב\' תשפ"ז', start: '2027-07-01', end: '2027-09-30' },
+  { name: 'תחילת שנה"ל תשפ"ח', start: '2027-11-07', end: '2027-11-07', single: true },
+  { name: 'חופשת חנוכה תשפ"ח', start: '2027-12-24', end: '2028-01-01' },
+  { name: 'חופשה בין סמסטרים תשפ"ח', start: '2028-02-15', end: '2028-03-15' },
+  { name: 'חופשת פסח תשפ"ח', start: '2028-04-08', end: '2028-04-19' },
+];
+
+// Approximate Hebrew date conversion
+const HEBREW_MONTHS = ['תשרי', 'חשון', 'כסלו', 'טבת', 'שבט', 'אדר', 'אדר ב\'', 'ניסן', 'אייר', 'סיון', 'תמוז', 'אב', 'אלול'];
+const HEBREW_NUMBERS = ['', 'א\'', 'ב\'', 'ג\'', 'ד\'', 'ה\'', 'ו\'', 'ז\'', 'ח\'', 'ט\'', 'י\'', 'י"א', 'י"ב', 'י"ג', 'י"ד', 'ט"ו', 'ט"ז', 'י"ז', 'י"ח', 'י"ט', 'כ\'', 'כ"א', 'כ"ב', 'כ"ג', 'כ"ד', 'כ"ה', 'כ"ו', 'כ"ז', 'כ"ח', 'כ"ט', 'ל\''];
+
+function getHebrewDate(date) {
+  // Use Intl.DateTimeFormat for accurate Hebrew calendar conversion
+  try {
+    const opts = { calendar: 'hebrew', day: 'numeric', month: 'long', year: 'numeric' };
+    return new Intl.DateTimeFormat('he-u-ca-hebrew', opts).format(date);
+  } catch(e) {
+    return '';
+  }
+}
+
+function getHebrewDateShort(date) {
+  try {
+    const day = new Intl.DateTimeFormat('he-u-ca-hebrew', { day: 'numeric' }).format(date);
+    const month = new Intl.DateTimeFormat('he-u-ca-hebrew', { month: 'long' }).format(date);
+    return day + ' ' + month;
+  } catch(e) { return ''; }
+}
+
+function dateKey(d) {
+  return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+}
+
+function getHoliday(date) {
+  return HOLIDAYS[dateKey(date)];
+}
+
+function isShabbat(date) {
+  return date.getDay() === 6;
+}
+
+// ===========================================================
+//   NAVIGATION
+// ===========================================================
+document.querySelectorAll('.nav-item').forEach(item => {
+  item.addEventListener('click', () => {
+    const page = item.dataset.page;
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    item.classList.add('active');
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById('page-' + page).classList.add('active');
+    renderPage(page);
+  });
+});
+
+function renderPage(page) {
+  switch(page) {
+    case 'today': renderToday(); break;
+    case 'timetable': renderTimetable(); break;
+    case 'calendar': renderCalendar(); break;
+    case 'tasks': renderTasks(); break;
+    case 'courses': renderCourses(); break;
+    case 'holidays': renderHolidays(); break;
+    case 'links': renderLinks(); break;
+    case 'weekly': renderWeekly(); break;
+    case 'settings': renderSettings(); break;
+  }
+}
+
+// ===========================================================
+//   "NOW" widget
+// ===========================================================
+function updateNowBox() {
+  const now = new Date();
+  const day = now.getDay();
+  const hour = now.getHours();
+
+  // Find current/next class
+  const todayClasses = state.classes.filter(c => c.day === day).sort((a,b) => a.startHour - b.startHour);
+  const current = todayClasses.find(c => hour >= c.startHour && hour < c.endHour);
+  const next = todayClasses.find(c => c.startHour > hour);
+
+  const titleEl = document.getElementById('nowTitle');
+  const timeEl = document.getElementById('nowTime');
+
+  if (current) {
+    titleEl.textContent = current.name;
+    timeEl.textContent = `עכשיו · עד ${current.endHour}:00${current.location ? ' · ' + current.location : ''}`;
+  } else if (next) {
+    titleEl.textContent = next.name;
+    timeEl.textContent = `הבא · ב-${next.startHour}:00${next.location ? ' · ' + next.location : ''}`;
+  } else {
+    titleEl.textContent = 'אין שיעורים';
+    const dayNames = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת'];
+    timeEl.textContent = `יום ${dayNames[day]} · ${hour}:${String(now.getMinutes()).padStart(2,'0')}`;
+  }
+}
+
+setInterval(updateNowBox, 30000);
+updateNowBox();
+
+// ===========================================================
+//   TODAY PAGE
+// ===========================================================
+function renderToday() {
+  const dayNames = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת'];
+  const months = ['ינואר', 'פברואר', 'מרץ', 'אפריל', 'מאי', 'יוני', 'יולי', 'אוגוסט', 'ספטמבר', 'אוקטובר', 'נובמבר', 'דצמבר'];
+
+  document.getElementById('todayTitle').textContent = `יום ${dayNames[viewDate.getDay()]}`;
+  document.getElementById('todayDate').textContent = `${viewDate.getDate()} ${months[viewDate.getMonth()]} ${viewDate.getFullYear()}`;
+  document.getElementById('todayHebrew').textContent = getHebrewDate(viewDate);
+
+  const holiday = getHoliday(viewDate);
+  document.getElementById('todayHoliday').textContent = holiday ? holiday.name : '—';
+
+  // Day's classes
+  const dayClasses = state.classes.filter(c => c.day === viewDate.getDay());
+  document.getElementById('todayClasses').textContent = dayClasses.length;
+
+  // Day's tasks
+  const dKey = dateKey(viewDate);
+  const dayTasks = state.tasks.filter(t => t.due === dKey && !t.done);
+  document.getElementById('todayTasks').textContent = dayTasks.length;
+
+  // Build grid
+  const grid = document.getElementById('dayGrid');
+  grid.innerHTML = '';
+  const start = state.settings.startHour;
+  const end = state.settings.endHour;
+
+  for (let h = start; h < end; h++) {
+    const slot = document.createElement('div');
+    slot.className = 'day-slot';
+
+    const time = document.createElement('div');
+    time.className = 'day-time';
+    time.textContent = `${h}:00`;
+
+    const content = document.createElement('div');
+
+    // Find class at this hour
+    const classAtHour = dayClasses.find(c => h >= c.startHour && h < c.endHour);
+    // Find one-time event
+    const eventsForDate = state.events[dKey] || [];
+    const eventAtHour = eventsForDate.find(e => h >= e.startHour && h < e.endHour);
+
+    if (classAtHour) {
+      content.className = 'day-content has-event day-event-class';
+      content.style.background = classAtHour.color;
+      content.style.borderRightColor = 'rgba(0,0,0,0.3)';
+      content.innerHTML = `
+        <div class="day-event-title">${classAtHour.name}</div>
+        <div class="day-event-meta" style="color: rgba(255,255,255,0.85);">${classAtHour.startHour}:00-${classAtHour.endHour}:00${classAtHour.location ? ' · ' + classAtHour.location : ''}${classAtHour.lecturer ? ' · ' + classAtHour.lecturer : ''}</div>
+      `;
+      content.onclick = () => editClass(classAtHour.id);
+    } else if (eventAtHour) {
+      content.className = 'day-content has-event day-event-task';
+      content.innerHTML = `
+        <div class="day-event-title">${eventAtHour.title}</div>
+        <div class="day-event-meta">${eventAtHour.startHour}:00-${eventAtHour.endHour}:00${eventAtHour.note ? ' · ' + eventAtHour.note : ''}</div>
+      `;
+      content.onclick = () => editEvent(dKey, eventAtHour.id);
+    } else {
+      content.className = 'day-content empty';
+      content.textContent = '+ הוסף לשעה ' + h + ':00';
+      content.onclick = () => addEventAtHour(dKey, h);
+    }
+
+    slot.appendChild(time);
+    slot.appendChild(content);
+    grid.appendChild(slot);
+  }
+
+  // Tasks list
+  const tasksList = document.getElementById('todayTasksList');
+  if (dayTasks.length === 0) {
+    tasksList.innerHTML = '<div class="empty-state">אין משימות להיום ✓</div>';
+  } else {
+    tasksList.innerHTML = dayTasks.map(t => taskHTML(t)).join('');
+  }
+}
+
+function changeDay(delta) {
+  viewDate.setDate(viewDate.getDate() + delta);
+  renderToday();
+}
+
+function goToToday() {
+  viewDate = new Date();
+  renderToday();
+}
+
+function addEventToday() {
+  addEventAtHour(dateKey(viewDate), null);
+}
+
+function addEventAtHour(dKey, hour) {
+  const startH = hour !== null ? hour : 9;
+  openModal(`
+    <div class="modal-title">אירוע חדש</div>
+    <div>
+      <label>כותרת</label>
+      <input type="text" id="evTitle" placeholder="פגישה, למידה, אירוע...">
+    </div>
+    <div class="form-row">
+      <div>
+        <label>שעת התחלה</label>
+        <input type="number" id="evStart" min="0" max="23" value="${startH}">
+      </div>
+      <div>
+        <label>שעת סיום</label>
+        <input type="number" id="evEnd" min="0" max="23" value="${startH+1}">
+      </div>
+    </div>
+    <div>
+      <label>הערה (אופציונלי)</label>
+      <input type="text" id="evNote">
+    </div>
+    <div class="modal-actions">
+      <button class="btn-secondary btn" onclick="closeModal()">ביטול</button>
+      <button class="btn" onclick="saveEvent('${dKey}')">שמור</button>
+    </div>
+  `);
+}
+
+function saveEvent(dKey) {
+  const title = document.getElementById('evTitle').value.trim();
+  if (!title) return;
+  if (!state.events[dKey]) state.events[dKey] = [];
+  state.events[dKey].push({
+    id: Date.now(),
+    title,
+    startHour: parseInt(document.getElementById('evStart').value),
+    endHour: parseInt(document.getElementById('evEnd').value),
+    note: document.getElementById('evNote').value
+  });
+  saveState();
+  closeModal();
+  renderToday();
+  showToast('נשמר ✓');
+}
+
+function editEvent(dKey, evId) {
+  const events = state.events[dKey] || [];
+  const ev = events.find(e => e.id === evId);
+  if (!ev) return;
+  openModal(`
+    <div class="modal-title">ערוך אירוע</div>
+    <div>
+      <label>כותרת</label>
+      <input type="text" id="evTitle" value="${ev.title}">
+    </div>
+    <div class="form-row">
+      <div>
+        <label>שעת התחלה</label>
+        <input type="number" id="evStart" min="0" max="23" value="${ev.startHour}">
+      </div>
+      <div>
+        <label>שעת סיום</label>
+        <input type="number" id="evEnd" min="0" max="23" value="${ev.endHour}">
+      </div>
+    </div>
+    <div>
+      <label>הערה</label>
+      <input type="text" id="evNote" value="${ev.note || ''}">
+    </div>
+    <div class="modal-actions">
+      <button class="btn-danger btn" onclick="deleteEvent('${dKey}', ${evId})">מחק</button>
+      <button class="btn-secondary btn" onclick="closeModal()">ביטול</button>
+      <button class="btn" onclick="updateEvent('${dKey}', ${evId})">עדכן</button>
+    </div>
+  `);
+}
+
+function updateEvent(dKey, evId) {
+  const ev = state.events[dKey].find(e => e.id === evId);
+  ev.title = document.getElementById('evTitle').value;
+  ev.startHour = parseInt(document.getElementById('evStart').value);
+  ev.endHour = parseInt(document.getElementById('evEnd').value);
+  ev.note = document.getElementById('evNote').value;
+  saveState(); closeModal(); renderToday();
+}
+
+function deleteEvent(dKey, evId) {
+  if (!confirm('למחוק את האירוע?')) return;
+  state.events[dKey] = state.events[dKey].filter(e => e.id !== evId);
+  saveState(); closeModal(); renderToday();
+}
+
+function addTaskToday() {
+  openModal(taskFormHTML(null, dateKey(viewDate)));
+}
+
+// ===========================================================
+//   TIMETABLE
+// ===========================================================
+function renderTimetable() {
+  const tt = document.getElementById('timetable');
+  tt.innerHTML = '';
+  const dayNames = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת'];
+  const today = new Date().getDay();
+
+  // Header row
+  const empty = document.createElement('div');
+  empty.className = 'tt-header';
+  empty.textContent = 'שעה';
+  tt.appendChild(empty);
+
+  for (let d = 0; d < 7; d++) {
+    const h = document.createElement('div');
+    h.className = 'tt-header';
+    if (d === today) h.style.color = 'var(--accent-light)';
+    h.textContent = dayNames[d];
+    tt.appendChild(h);
+  }
+
+  // Time rows
+  const start = state.settings.startHour;
+  const end = state.settings.endHour;
+
+  for (let hour = start; hour < end; hour++) {
+    const timeCell = document.createElement('div');
+    timeCell.className = 'tt-time';
+    timeCell.textContent = `${hour}:00`;
+    tt.appendChild(timeCell);
+
+    for (let d = 0; d < 7; d++) {
+      const cell = document.createElement('div');
+      cell.className = 'tt-cell';
+      if (d === today) cell.classList.add('today');
+
+      const cls = state.classes.find(c => c.day === d && c.startHour === hour);
+      if (cls) {
+        const ev = document.createElement('div');
+        ev.className = 'tt-event';
+        ev.style.background = cls.color;
+        const span = cls.endHour - cls.startHour;
+        if (span > 1) {
+          ev.style.height = `calc(${span * 70}px - 4px)`;
+          ev.style.zIndex = '2';
+        }
+        ev.innerHTML = `
+          <div class="tt-event-title">${cls.name}</div>
+          <div class="tt-event-detail">${cls.location || ''}${cls.lecturer ? '<br>' + cls.lecturer : ''}</div>
+        `;
+        ev.onclick = (e) => { e.stopPropagation(); editClass(cls.id); };
+        cell.appendChild(ev);
+      } else {
+        // Check if cell is occupied by multi-hour class
+        const occupied = state.classes.find(c => c.day === d && c.startHour < hour && c.endHour > hour);
+        if (!occupied) {
+          cell.onclick = () => addClassAt(d, hour);
+        }
+      }
+
+      tt.appendChild(cell);
+    }
+  }
+}
+
+function addClass() {
+  addClassAt(0, 9);
+}
+
+function addClassAt(day, hour) {
+  const colors = ['#7c5cff', '#3b82f6', '#22c55e', '#f59e0b', '#ec4899', '#14b8a6', '#f97316', '#a855f7'];
+  const defaultColor = colors[state.classes.length % colors.length];
+  openModal(`
+    <div class="modal-title">קורס חדש</div>
+    <div class="form-row">
+      <div>
+        <label>שם הקורס</label>
+        <input type="text" id="clName" placeholder="חישוב מתקדם 1">
+      </div>
+      <div>
+        <label>קוד קורס</label>
+        <input type="text" id="clCode" placeholder="89-101">
+      </div>
+    </div>
+    <div class="form-row">
+      <div>
+        <label>יום בשבוע</label>
+        <select id="clDay">
+          <option value="0" ${day===0?'selected':''}>ראשון</option>
+          <option value="1" ${day===1?'selected':''}>שני</option>
+          <option value="2" ${day===2?'selected':''}>שלישי</option>
+          <option value="3" ${day===3?'selected':''}>רביעי</option>
+          <option value="4" ${day===4?'selected':''}>חמישי</option>
+          <option value="5" ${day===5?'selected':''}>שישי</option>
+          <option value="6" ${day===6?'selected':''}>שבת</option>
+        </select>
+      </div>
+      <div>
+        <label>שעת התחלה</label>
+        <input type="number" id="clStart" min="0" max="23" value="${hour}">
+      </div>
+      <div>
+        <label>שעת סיום</label>
+        <input type="number" id="clEnd" min="0" max="23" value="${hour+2}">
+      </div>
+    </div>
+    <div class="form-row">
+      <div>
+        <label>מיקום (כיתה / בניין)</label>
+        <input type="text" id="clLocation" placeholder="בניין 213, חדר 105">
+      </div>
+      <div>
+        <label>שם המרצה</label>
+        <input type="text" id="clLecturer" placeholder="ד"ר ישראלי">
+      </div>
+      <div>
+        <label>צבע</label>
+        <input type="color" id="clColor" value="${defaultColor}">
+      </div>
+    </div>
+    <div>
+      <label>הערה / קישור (אופציונלי)</label>
+      <input type="text" id="clNote" placeholder="קישור Zoom, מודל...">
+    </div>
+    <div class="modal-actions">
+      <button class="btn-secondary btn" onclick="closeModal()">ביטול</button>
+      <button class="btn" onclick="saveClass()">הוסף</button>
+    </div>
+  `);
+}
+
+function saveClass() {
+  const name = document.getElementById('clName').value.trim();
+  if (!name) return;
+  state.classes.push({
+    id: Date.now(),
+    name,
+    code: document.getElementById('clCode').value,
+    day: parseInt(document.getElementById('clDay').value),
+    startHour: parseInt(document.getElementById('clStart').value),
+    endHour: parseInt(document.getElementById('clEnd').value),
+    location: document.getElementById('clLocation').value,
+    lecturer: document.getElementById('clLecturer').value,
+    color: document.getElementById('clColor').value,
+    note: document.getElementById('clNote').value
+  });
+  saveState();
+  closeModal();
+  renderTimetable();
+  updateNowBox();
+  showToast('נוסף ✓');
+}
+
+function editClass(id) {
+  const cls = state.classes.find(c => c.id === id);
+  if (!cls) return;
+  openModal(`
+    <div class="modal-title">ערוך: ${cls.name}</div>
+    <div class="form-row">
+      <div><label>שם הקורס</label><input type="text" id="clName" value="${cls.name}"></div>
+      <div><label>קוד</label><input type="text" id="clCode" value="${cls.code || ''}"></div>
+    </div>
+    <div class="form-row">
+      <div>
+        <label>יום</label>
+        <select id="clDay">
+          <option value="0" ${cls.day===0?'selected':''}>ראשון</option>
+          <option value="1" ${cls.day===1?'selected':''}>שני</option>
+          <option value="2" ${cls.day===2?'selected':''}>שלישי</option>
+          <option value="3" ${cls.day===3?'selected':''}>רביעי</option>
+          <option value="4" ${cls.day===4?'selected':''}>חמישי</option>
+          <option value="5" ${cls.day===5?'selected':''}>שישי</option>
+          <option value="6" ${cls.day===6?'selected':''}>שבת</option>
+        </select>
+      </div>
+      <div><label>התחלה</label><input type="number" id="clStart" min="0" max="23" value="${cls.startHour}"></div>
+      <div><label>סיום</label><input type="number" id="clEnd" min="0" max="23" value="${cls.endHour}"></div>
+    </div>
+    <div class="form-row">
+      <div><label>מיקום</label><input type="text" id="clLocation" value="${cls.location || ''}"></div>
+      <div><label>מרצה</label><input type="text" id="clLecturer" value="${cls.lecturer || ''}"></div>
+      <div><label>צבע</label><input type="color" id="clColor" value="${cls.color}"></div>
+    </div>
+    <div>
+      <label>הערה / קישור</label>
+      <input type="text" id="clNote" value="${cls.note || ''}">
+    </div>
+    <div class="modal-actions">
+      <button class="btn-danger btn" onclick="deleteClass(${id})">מחק</button>
+      <button class="btn-secondary btn" onclick="closeModal()">ביטול</button>
+      <button class="btn" onclick="updateClass(${id})">עדכן</button>
+    </div>
+  `);
+}
+
+function updateClass(id) {
+  const cls = state.classes.find(c => c.id === id);
+  cls.name = document.getElementById('clName').value;
+  cls.code = document.getElementById('clCode').value;
+  cls.day = parseInt(document.getElementById('clDay').value);
+  cls.startHour = parseInt(document.getElementById('clStart').value);
+  cls.endHour = parseInt(document.getElementById('clEnd').value);
+  cls.location = document.getElementById('clLocation').value;
+  cls.lecturer = document.getElementById('clLecturer').value;
+  cls.color = document.getElementById('clColor').value;
+  cls.note = document.getElementById('clNote').value;
+  saveState();
+  closeModal();
+  renderTimetable();
+  updateNowBox();
+}
+
+function deleteClass(id) {
+  if (!confirm('למחוק את הקורס מהמערכת?')) return;
+  state.classes = state.classes.filter(c => c.id !== id);
+  saveState(); closeModal(); renderTimetable(); updateNowBox();
+}
+
+// ===========================================================
+//   CALENDAR
+// ===========================================================
+function initYearSelect() {
+  const sel = document.getElementById('yearSelect');
+  sel.innerHTML = '';
+  const currentYear = new Date().getFullYear();
+  for (let y = currentYear; y <= 2028; y++) {
+    const opt = document.createElement('option');
+    opt.value = y;
+    opt.textContent = y;
+    if (y === viewDate.getFullYear()) opt.selected = true;
+    sel.appendChild(opt);
+  }
+}
+
+function changeYear() {
+  viewDate.setFullYear(parseInt(document.getElementById('yearSelect').value));
+  renderCalendar();
+}
+
+function changeMonth(delta) {
+  viewDate.setMonth(viewDate.getMonth() + delta);
+  if (viewDate.getFullYear() < new Date().getFullYear()) {
+    viewDate = new Date();
+  }
+  if (viewDate.getFullYear() > 2028) {
+    viewDate.setFullYear(2028);
+    viewDate.setMonth(11);
+  }
+  document.getElementById('yearSelect').value = viewDate.getFullYear();
+  renderCalendar();
+}
+
+function renderCalendar() {
+  initYearSelect();
+  const months = ['ינואר', 'פברואר', 'מרץ', 'אפריל', 'מאי', 'יוני', 'יולי', 'אוגוסט', 'ספטמבר', 'אוקטובר', 'נובמבר', 'דצמבר'];
+  document.getElementById('monthTitle').textContent = `${months[viewDate.getMonth()]} ${viewDate.getFullYear()}`;
+
+  const grid = document.getElementById('calGrid');
+  grid.innerHTML = '';
+  const dayHeaders = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת'];
+  dayHeaders.forEach(d => {
+    const h = document.createElement('div');
+    h.className = 'cal-day-header';
+    h.textContent = d;
+    grid.appendChild(h);
+  });
+
+  const year = viewDate.getFullYear();
+  const month = viewDate.getMonth();
+  const firstDay = new Date(year, month, 1).getDay();
+  const lastDate = new Date(year, month+1, 0).getDate();
+  const prevLastDate = new Date(year, month, 0).getDate();
+
+  const today = new Date();
+  const todayKey = dateKey(today);
+
+  // Previous month tail
+  for (let i = firstDay - 1; i >= 0; i--) {
+    const d = document.createElement('div');
+    d.className = 'cal-day other-month';
+    d.innerHTML = `<div class="cal-day-number">${prevLastDate - i}</div>`;
+    grid.appendChild(d);
+  }
+
+  // Current month
+  for (let i = 1; i <= lastDate; i++) {
+    const d = document.createElement('div');
+    d.className = 'cal-day';
+    const date = new Date(year, month, i);
+    const k = dateKey(date);
+    if (k === todayKey) d.classList.add('today');
+    if (date.getDay() === 6) d.classList.add('shabbat');
+
+    const hebrewShort = getHebrewDateShort(date);
+    let html = `<div class="cal-day-number">${i}</div><div class="cal-day-hebrew">${hebrewShort}</div>`;
+
+    const holiday = HOLIDAYS[k];
+    if (holiday) {
+      const colors = {
+        jewish_major: '#dc2626',
+        jewish_minor: '#f97316',
+        jewish: '#f59e0b',
+        national: '#3b82f6',
+        erev: '#a78bfa',
+        fast: '#6b7280'
+      };
+      html += `<div class="cal-holiday" style="background: ${colors[holiday.type] || '#f97316'}">${holiday.name}</div>`;
+    }
+
+    // Events on this day
+    const events = state.events[k] || [];
+    if (events.length > 0) {
+      events.slice(0, 2).forEach(e => {
+        html += `<div class="cal-event-pill" style="background: var(--accent);">${e.title}</div>`;
+      });
+      if (events.length > 2) {
+        html += `<div class="cal-event-pill" style="background: var(--text-dim);">+${events.length - 2}</div>`;
+      }
+    }
+
+    // Tasks due
+    const dayTasks = state.tasks.filter(t => t.due === k && !t.done);
+    if (dayTasks.length > 0) {
+      html += `<div class="cal-event-pill" style="background: var(--green);">📋 ${dayTasks.length} משימות</div>`;
+    }
+
+    d.innerHTML = html;
+    d.onclick = () => {
+      viewDate = date;
+      // Switch to today page
+      document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+      document.querySelector('[data-page="today"]').classList.add('active');
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      document.getElementById('page-today').classList.add('active');
+      renderToday();
+    };
+    grid.appendChild(d);
+  }
+
+  // Holidays in this month
+  const monthHolidaysList = document.getElementById('monthHolidays');
+  const monthHolidays = [];
+  Object.entries(HOLIDAYS).forEach(([k, h]) => {
+    const [y, m] = k.split('-');
+    if (parseInt(y) === year && parseInt(m) - 1 === month) {
+      monthHolidays.push({ date: k, ...h });
+    }
+  });
+  if (monthHolidays.length === 0) {
+    monthHolidaysList.innerHTML = '<div class="empty-state">אין חגים החודש</div>';
+  } else {
+    monthHolidaysList.innerHTML = monthHolidays.map(h => `
+      <div class="holiday-item">
+        <div>
+          <div class="holiday-name">${h.name}</div>
+          <div class="holiday-date">${new Date(h.date).toLocaleDateString('he-IL', { weekday: 'long', day: 'numeric', month: 'long' })}</div>
+        </div>
+        <span class="badge badge-info">${typeName(h.type)}</span>
+      </div>
+    `).join('');
+  }
+}
+
+function typeName(t) {
+  return {
+    jewish_major: 'חג מרכזי',
+    jewish_minor: 'חול המועד',
+    jewish: 'חג',
+    national: 'יום לאומי',
+    erev: 'ערב חג',
+    fast: 'צום'
+  }[t] || t;
+}
+
+// ===========================================================
+//   TASKS
+// ===========================================================
+let taskFilter = 'active';
+
+document.querySelectorAll('.task-filter').forEach(b => {
+  b.addEventListener('click', () => {
+    document.querySelectorAll('.task-filter').forEach(x => {
+      x.classList.remove('active');
+      x.style.background = '';
+      x.style.color = '';
+    });
+    b.classList.add('active');
+    b.style.background = 'var(--accent)';
+    b.style.color = 'white';
+    taskFilter = b.dataset.filter;
+    renderTasks();
+  });
+});
+
+function taskHTML(t) {
+  const dueDate = t.due ? new Date(t.due) : null;
+  const dueText = dueDate ? dueDate.toLocaleDateString('he-IL', { day: 'numeric', month: 'short' }) : '';
+  const today = new Date();
+  today.setHours(0,0,0,0);
+  const isOverdue = dueDate && dueDate < today && !t.done;
+  return `
+    <div class="task-item ${t.done?'done':''}">
+      <div class="task-checkbox ${t.done?'checked':''}" onclick="toggleTask(${t.id})">${t.done?'✓':''}</div>
+      <div class="task-content" onclick="editTask(${t.id})">
+        <div class="task-title">${t.title}<span class="task-priority priority-${t.priority || 'low'}"></span></div>
+        <div class="task-meta">
+          ${dueText ? `<span style="color: ${isOverdue?'var(--red)':'var(--text-muted)'}">📅 ${dueText}${isOverdue?' (באיחור)':''}</span>` : ''}
+          ${t.course ? ` · 📚 ${t.course}` : ''}
+          ${t.note ? ` · ${t.note}` : ''}
+        </div>
+      </div>
+      <button class="btn-icon" onclick="deleteTask(${t.id})">🗑️</button>
+    </div>
+  `;
+}
+
+function renderTasks() {
+  const list = document.getElementById('tasksList');
+  let filtered = state.tasks;
+  const todayKey = dateKey(new Date());
+  const today = new Date();
+  today.setHours(0,0,0,0);
+  const weekEnd = new Date(); weekEnd.setDate(weekEnd.getDate() + 7);
+
+  if (taskFilter === 'active') filtered = filtered.filter(t => !t.done);
+  else if (taskFilter === 'today') filtered = filtered.filter(t => !t.done && t.due === todayKey);
+  else if (taskFilter === 'week') filtered = filtered.filter(t => !t.done && t.due && new Date(t.due) <= weekEnd);
+  else if (taskFilter === 'overdue') filtered = filtered.filter(t => !t.done && t.due && new Date(t.due) < today);
+  else if (taskFilter === 'done') filtered = filtered.filter(t => t.done);
+
+  // Sort: overdue first, then by date
+  filtered.sort((a,b) => {
+    if (a.done !== b.done) return a.done ? 1 : -1;
+    if (!a.due) return 1;
+    if (!b.due) return -1;
+    return new Date(a.due) - new Date(b.due);
+  });
+
+  if (filtered.length === 0) {
+    list.innerHTML = '<div class="empty-state">אין משימות בקטגוריה זו</div>';
+    return;
+  }
+  list.innerHTML = filtered.map(taskHTML).join('');
+}
+
+function taskFormHTML(task, defaultDue) {
+  const t = task || {};
+  const due = t.due || defaultDue || '';
+  return `
+    <div class="modal-title">${task?'ערוך משימה':'משימה חדשה'}</div>
+    <div>
+      <label>כותרת</label>
+      <input type="text" id="tkTitle" value="${t.title||''}" placeholder="להגיש עבודת בית...">
+    </div>
+    <div class="form-row">
+      <div>
+        <label>תאריך יעד</label>
+        <input type="date" id="tkDue" value="${due}">
+      </div>
+      <div>
+        <label>עדיפות</label>
+        <select id="tkPriority">
+          <option value="low" ${t.priority==='low'?'selected':''}>נמוכה</option>
+          <option value="med" ${t.priority==='med'?'selected':''}>בינונית</option>
+          <option value="high" ${t.priority==='high'?'selected':''}>גבוהה</option>
+        </select>
+      </div>
+      <div>
+        <label>קורס</label>
+        <select id="tkCourse">
+          <option value="">— ללא —</option>
+          ${state.classes.map(c => `<option value="${c.name}" ${t.course===c.name?'selected':''}>${c.name}</option>`).join('')}
+        </select>
+      </div>
+    </div>
+    <div>
+      <label>הערה</label>
+      <textarea id="tkNote" rows="3">${t.note||''}</textarea>
+    </div>
+    <div class="modal-actions">
+      ${task?`<button class="btn-danger btn" onclick="deleteTask(${task.id})">מחק</button>`:''}
+      <button class="btn-secondary btn" onclick="closeModal()">ביטול</button>
+      <button class="btn" onclick="${task?`updateTask(${task.id})`:'saveTask()'}">${task?'עדכן':'הוסף'}</button>
+    </div>
+  `;
+}
+
+function addTask() {
+  openModal(taskFormHTML(null, null));
+}
+
+function saveTask() {
+  const title = document.getElementById('tkTitle').value.trim();
+  if (!title) return;
+  state.tasks.push({
+    id: Date.now(),
+    title,
+    due: document.getElementById('tkDue').value,
+    priority: document.getElementById('tkPriority').value,
+    course: document.getElementById('tkCourse').value,
+    note: document.getElementById('tkNote').value,
+    done: false
+  });
+  saveState(); closeModal(); renderTasks();
+  if (document.getElementById('page-today').classList.contains('active')) renderToday();
+  showToast('נוסף ✓');
+}
+
+function editTask(id) {
+  const t = state.tasks.find(x => x.id === id);
+  if (!t) return;
+  openModal(taskFormHTML(t));
+}
+
+function updateTask(id) {
+  const t = state.tasks.find(x => x.id === id);
+  t.title = document.getElementById('tkTitle').value;
+  t.due = document.getElementById('tkDue').value;
+  t.priority = document.getElementById('tkPriority').value;
+  t.course = document.getElementById('tkCourse').value;
+  t.note = document.getElementById('tkNote').value;
+  saveState(); closeModal(); renderTasks();
+}
+
+function toggleTask(id) {
+  const t = state.tasks.find(x => x.id === id);
+  t.done = !t.done;
+  if (t.done) t.completedAt = new Date().toISOString();
+  saveState();
+  renderTasks();
+  if (document.getElementById('page-today').classList.contains('active')) renderToday();
+}
+
+function deleteTask(id) {
+  if (!confirm('למחוק את המשימה?')) return;
+  state.tasks = state.tasks.filter(t => t.id !== id);
+  saveState();
+  closeModal();
+  renderTasks();
+}
+
+// ===========================================================
+//   COURSES
+// ===========================================================
+function renderCourses() {
+  const list = document.getElementById('coursesList');
+  // Combine timetable classes with course details
+  const courses = state.classes.map(c => {
+    const details = state.courses.find(cc => cc.classId === c.id) || {};
+    return { ...c, ...details, classId: c.id };
+  });
+
+  if (courses.length === 0) {
+    list.innerHTML = '<div class="empty-state">לא הוגדרו קורסים. הוסף קורסים מ"מערכת שעות".</div>';
+    return;
+  }
+
+  const dayNames = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת'];
+  list.innerHTML = courses.map(c => `
+    <div class="course-card" style="border-color: ${c.color};">
+      <div class="course-name">${c.name}${c.code ? ` <span style="color: var(--text-muted); font-weight: 400; font-size: 12px;">(${c.code})</span>` : ''}</div>
+      <div class="course-meta">
+        ${dayNames[c.day]} · ${c.startHour}:00-${c.endHour}:00
+        ${c.location ? ' · ' + c.location : ''}
+        ${c.lecturer ? ' · ' + c.lecturer : ''}
+      </div>
+      ${c.description ? `<div style="margin-top: 8px; font-size: 13px; color: var(--text-muted);">${c.description}</div>` : ''}
+      <div class="course-links">
+        ${c.note ? `<a class="course-link" href="${c.note.startsWith('http')?c.note:'#'}" target="_blank">🔗 קישור</a>` : ''}
+        <a class="course-link" href="https://moodle24.biu.ac.il/" target="_blank">📖 Moodle</a>
+        <a class="course-link" href="https://inbar.biu.ac.il/" target="_blank">🎓 אינ-בר</a>
+      </div>
+      <div style="margin-top: 10px; display: flex; gap: 6px;">
+        <button class="btn-icon" onclick="editCourseDetails(${c.classId})">✏️ ערוך פרטים</button>
+        <button class="btn-icon" onclick="addTaskForCourse('${c.name}')">➕ משימה</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function addCourse() {
+  // Redirect to add a class
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.querySelector('[data-page="timetable"]').classList.add('active');
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-timetable').classList.add('active');
+  renderTimetable();
+  setTimeout(addClass, 100);
+}
+
+function editCourseDetails(classId) {
+  const cls = state.classes.find(c => c.id === classId);
+  let course = state.courses.find(c => c.classId === classId);
+  if (!course) {
+    course = { classId, description: '' };
+    state.courses.push(course);
+  }
+  openModal(`
+    <div class="modal-title">פרטי קורס: ${cls.name}</div>
+    <div>
+      <label>תיאור / הערות לקורס</label>
+      <textarea id="cDesc" rows="5" placeholder="חומר הקורס, רקע, דרישות...">${course.description || ''}</textarea>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-secondary btn" onclick="closeModal()">ביטול</button>
+      <button class="btn" onclick="saveCourseDetails(${classId})">שמור</button>
+    </div>
+  `);
+}
+
+function saveCourseDetails(classId) {
+  let course = state.courses.find(c => c.classId === classId);
+  if (!course) {
+    course = { classId };
+    state.courses.push(course);
+  }
+  course.description = document.getElementById('cDesc').value;
+  saveState(); closeModal(); renderCourses();
+}
+
+function addTaskForCourse(courseName) {
+  openModal(`
+    <div class="modal-title">משימה חדשה - ${courseName}</div>
+    <div>
+      <label>כותרת</label>
+      <input type="text" id="tkTitle" placeholder="להגיש תרגיל...">
+    </div>
+    <div class="form-row">
+      <div><label>תאריך יעד</label><input type="date" id="tkDue"></div>
+      <div>
+        <label>עדיפות</label>
+        <select id="tkPriority">
+          <option value="low">נמוכה</option>
+          <option value="med">בינונית</option>
+          <option value="high">גבוהה</option>
+        </select>
+      </div>
+    </div>
+    <input type="hidden" id="tkCourse" value="${courseName}">
+    <div><label>הערה</label><textarea id="tkNote" rows="3"></textarea></div>
+    <div class="modal-actions">
+      <button class="btn-secondary btn" onclick="closeModal()">ביטול</button>
+      <button class="btn" onclick="saveTask()">הוסף</button>
+    </div>
+  `);
+}
+
+// ===========================================================
+//   HOLIDAYS PAGE
+// ===========================================================
+function renderHolidays() {
+  const today = new Date();
+  today.setHours(0,0,0,0);
+  const upcoming = Object.entries(HOLIDAYS)
+    .map(([k, h]) => ({ date: new Date(k), key: k, ...h }))
+    .filter(h => h.date >= today)
+    .sort((a,b) => a.date - b.date);
+
+  const jewish = upcoming.filter(h => h.type.startsWith('jewish') || h.type === 'erev' || h.type === 'fast');
+  const national = upcoming.filter(h => h.type === 'national');
+
+  const renderList = (list) => {
+    if (list.length === 0) return '<div class="empty-state">אין אירועים קרובים</div>';
+    return list.slice(0, 30).map(h => {
+      const days = Math.ceil((h.date - today) / (1000*60*60*24));
+      return `
+        <div class="holiday-item">
+          <div>
+            <div class="holiday-name">${h.name}</div>
+            <div class="holiday-date">${h.date.toLocaleDateString('he-IL', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</div>
+          </div>
+          <div class="holiday-days">בעוד ${days} ימים</div>
+        </div>
+      `;
+    }).join('');
+  };
+
+  document.getElementById('jewishHolidays').innerHTML = renderList(jewish);
+  document.getElementById('nationalHolidays').innerHTML = renderList(national);
+
+  // Academic breaks
+  const breaks = ACADEMIC_BREAKS.filter(b => new Date(b.end) >= today);
+  document.getElementById('academicBreaks').innerHTML = breaks.length === 0 ? '<div class="empty-state">אין חופשות</div>' :
+    breaks.map(b => {
+      const start = new Date(b.start);
+      const end = new Date(b.end);
+      const days = Math.ceil((start - today) / (1000*60*60*24));
+      return `
+        <div class="holiday-item" style="border-color: var(--accent);">
+          <div>
+            <div class="holiday-name">${b.name}</div>
+            <div class="holiday-date">${start.toLocaleDateString('he-IL', { day: 'numeric', month: 'long' })}${b.single ? '' : ' - ' + end.toLocaleDateString('he-IL', { day: 'numeric', month: 'long' })}</div>
+          </div>
+          <div class="holiday-days">${days > 0 ? `בעוד ${days} ימים` : 'בעיצומה'}</div>
+        </div>
+      `;
+    }).join('');
+}
+
+// ===========================================================
+//   LINKS DASHBOARD
+// ===========================================================
+function renderLinks() {
+  const renderTiles = (links, container, allowDelete = false) => {
+    container.innerHTML = links.map(l => `
+      <div class="link-tile" onclick="window.open('${l.url}', '_blank')">
+        ${allowDelete ? `<button class="link-delete" onclick="event.stopPropagation(); deleteLink('${l.id}');">×</button>` : ''}
+        <div class="link-icon" style="background: ${l.color};">${l.icon}</div>
+        <div class="link-name">${l.name}</div>
+        <div class="link-desc">${l.desc}</div>
+      </div>
+    `).join('');
+  };
+
+  renderTiles(defaultLinks.biu, document.getElementById('biuLinks'));
+  renderTiles(defaultLinks.tools, document.getElementById('toolsLinks'));
+  const customContainer = document.getElementById('customLinks');
+  if (state.customLinks.length === 0) {
+    customContainer.innerHTML = '<div class="empty-state">לא נוספו קישורים. לחץ "+ קישור" כדי להוסיף.</div>';
+  } else {
+    renderTiles(state.customLinks, customContainer, true);
+  }
+}
+
+function addLink() {
+  const colors = ['#7c5cff', '#3b82f6', '#22c55e', '#f59e0b', '#ec4899', '#14b8a6', '#f97316', '#dc2626'];
+  const def = colors[state.customLinks.length % colors.length];
+  openModal(`
+    <div class="modal-title">קישור חדש</div>
+    <div class="form-row">
+      <div><label>שם</label><input type="text" id="lkName" placeholder="GitHub"></div>
+      <div><label>תיאור קצר</label><input type="text" id="lkDesc" placeholder="ניהול קוד"></div>
+    </div>
+    <div>
+      <label>כתובת URL</label>
+      <input type="text" id="lkUrl" placeholder="https://github.com">
+    </div>
+    <div class="form-row">
+      <div><label>אייקון (אות/אימוג'י)</label><input type="text" id="lkIcon" placeholder="GH" maxlength="3"></div>
+      <div><label>צבע</label><input type="color" id="lkColor" value="${def}"></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-secondary btn" onclick="closeModal()">ביטול</button>
+      <button class="btn" onclick="saveLink()">הוסף</button>
+    </div>
+  `);
+}
+
+function saveLink() {
+  let url = document.getElementById('lkUrl').value.trim();
+  if (!url) return;
+  if (!url.startsWith('http')) url = 'https://' + url;
+  state.customLinks.push({
+    id: 'custom_' + Date.now(),
+    name: document.getElementById('lkName').value || 'קישור',
+    desc: document.getElementById('lkDesc').value || '',
+    url,
+    icon: document.getElementById('lkIcon').value || '🔗',
+    color: document.getElementById('lkColor').value
+  });
+  saveState(); closeModal(); renderLinks(); showToast('נוסף ✓');
+}
+
+function deleteLink(id) {
+  if (!confirm('למחוק את הקישור?')) return;
+  state.customLinks = state.customLinks.filter(l => l.id !== id);
+  saveState(); renderLinks();
+}
+
+// ===========================================================
+//   WEEKLY PLANNING
+// ===========================================================
+function renderWeekly() {
+  const cl = document.getElementById('weeklyChecklist');
+  cl.innerHTML = state.weeklyChecklist.map(item => `
+    <div class="task-item ${item.done?'done':''}">
+      <div class="task-checkbox ${item.done?'checked':''}" onclick="toggleWeeklyItem(${item.id})">${item.done?'✓':''}</div>
+      <div class="task-content"><div class="task-title">${item.text}</div></div>
+    </div>
+  `).join('');
+
+  // Week overview - all classes + tasks for next 7 days
+  const overview = document.getElementById('weekOverview');
+  const today = new Date();
+  const dayNames = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת'];
+  let html = '';
+  for (let i = 0; i < 7; i++) {
+    const d = new Date(today);
+    d.setDate(d.getDate() + i);
+    const dKey = dateKey(d);
+    const dayClasses = state.classes.filter(c => c.day === d.getDay()).sort((a,b)=>a.startHour-b.startHour);
+    const dayTasks = state.tasks.filter(t => t.due === dKey && !t.done);
+    const holiday = HOLIDAYS[dKey];
+    if (dayClasses.length === 0 && dayTasks.length === 0 && !holiday) continue;
+    html += `
+      <div style="padding: 10px 0; border-bottom: 1px solid var(--border);">
+        <div style="font-weight: 600; margin-bottom: 6px;">
+          ${dayNames[d.getDay()]} · ${d.getDate()}/${d.getMonth()+1}
+          ${holiday ? `<span class="badge badge-warn" style="margin-right: 8px;">${holiday.name}</span>` : ''}
+        </div>
+        <div style="font-size: 12px; color: var(--text-muted);">
+          ${dayClasses.map(c => `<span style="color: ${c.color}; font-weight: 500;">${c.startHour}:00 ${c.name}</span>`).join(' · ')}
+          ${dayClasses.length && dayTasks.length ? ' · ' : ''}
+          ${dayTasks.length ? `<span style="color: var(--green);">📋 ${dayTasks.length} משימות</span>` : ''}
+        </div>
+      </div>
+    `;
+  }
+  overview.innerHTML = html || '<div class="empty-state">השבוע נראה רגוע 😌</div>';
+
+  document.getElementById('weeklyNotes').value = state.weeklyNotes || '';
+}
+
+function toggleWeeklyItem(id) {
+  const item = state.weeklyChecklist.find(x => x.id === id);
+  item.done = !item.done;
+  saveState(); renderWeekly();
+}
+
+function resetWeekly() {
+  if (!confirm('לאפס את כל הפריטים ברשימה?')) return;
+  state.weeklyChecklist.forEach(i => i.done = false);
+  saveState(); renderWeekly();
+}
+
+function saveWeeklyNotes() {
+  state.weeklyNotes = document.getElementById('weeklyNotes').value;
+  saveState();
+}
+
+// ===========================================================
+//   SETTINGS
+// ===========================================================
+function renderSettings() {
+  document.getElementById('setStartHour').value = state.settings.startHour;
+  document.getElementById('setEndHour').value = state.settings.endHour;
+  document.getElementById('setName').value = state.settings.name || '';
+  document.getElementById('setUni').value = state.settings.university || '';
+}
+
+function saveSettings() {
+  state.settings.startHour = parseInt(document.getElementById('setStartHour').value) || 8;
+  state.settings.endHour = parseInt(document.getElementById('setEndHour').value) || 22;
+  state.settings.name = document.getElementById('setName').value;
+  state.settings.university = document.getElementById('setUni').value;
+  saveState();
+}
+
+function exportData() {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `student_backup_${new Date().toISOString().split('T')[0]}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function importData(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    try {
+      const imported = JSON.parse(e.target.result);
+      if (!confirm('זה יחליף את הנתונים הנוכחיים. להמשיך?')) return;
+      state = { ...defaultState, ...imported };
+      saveState();
+      recalcAll();
+      showToast('הנתונים יובאו ✓');
+    } catch(err) { alert('שגיאה: ' + err.message); }
+  };
+  reader.readAsText(file);
+}
+
+function importICS() {
+  document.getElementById('importIcsFile').click();
+}
+
+function importIcsFile(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    try {
+      const text = e.target.result;
+      const events = parseICS(text);
+      if (events.length === 0) { alert('לא נמצאו אירועים בקובץ'); return; }
+      if (!confirm(`נמצאו ${events.length} אירועים. להוסיף את כולם למערכת השעות?`)) return;
+      const colors = ['#7c5cff', '#3b82f6', '#22c55e', '#f59e0b', '#ec4899', '#14b8a6', '#f97316', '#a855f7'];
+      const courseColors = {};
+      events.forEach((ev, idx) => {
+        // Group by name → same color
+        if (!courseColors[ev.summary]) {
+          courseColors[ev.summary] = colors[Object.keys(courseColors).length % colors.length];
+        }
+        state.classes.push({
+          id: Date.now() + idx,
+          name: ev.summary,
+          code: '',
+          day: ev.day,
+          startHour: ev.startHour,
+          endHour: ev.endHour,
+          location: ev.location || '',
+          lecturer: '',
+          color: courseColors[ev.summary],
+          note: ev.description || ''
+        });
+      });
+      saveState();
+      recalcAll();
+      showToast(`יובאו ${events.length} אירועים ✓`);
+    } catch(err) { alert('שגיאה בפענוח הקובץ: ' + err.message); }
+  };
+  reader.readAsText(file);
+}
+
+function parseICS(text) {
+  // Simple ICS parser - extracts VEVENT blocks with weekly recurrence info
+  const events = [];
+  const blocks = text.split('BEGIN:VEVENT').slice(1);
+  blocks.forEach(block => {
+    const endIdx = block.indexOf('END:VEVENT');
+    if (endIdx < 0) return;
+    const lines = block.substring(0, endIdx).split(/\r?\n/);
+    const ev = {};
+    lines.forEach(line => {
+      if (line.startsWith('SUMMARY:')) ev.summary = line.substring(8).trim();
+      else if (line.startsWith('LOCATION:')) ev.location = line.substring(9).trim();
+      else if (line.startsWith('DESCRIPTION:')) ev.description = line.substring(12).trim();
+      else if (line.startsWith('DTSTART')) {
+        const v = line.split(':').pop().trim();
+        if (v.length >= 11) {
+          const y = parseInt(v.substring(0,4));
+          const mo = parseInt(v.substring(4,6));
+          const d = parseInt(v.substring(6,8));
+          const date = new Date(y, mo-1, d);
+          ev.day = date.getDay();
+          ev.startHour = parseInt(v.substring(9,11));
+        }
+      }
+      else if (line.startsWith('DTEND')) {
+        const v = line.split(':').pop().trim();
+        if (v.length >= 11) ev.endHour = parseInt(v.substring(9,11));
+      }
+    });
+    if (ev.summary && ev.day !== undefined && ev.startHour !== undefined) {
+      if (!ev.endHour) ev.endHour = ev.startHour + 2;
+      events.push(ev);
+    }
+  });
+  return events;
+}
+
+function resetAll() {
+  if (!confirm('זה ימחק את כל הנתונים. בטוח?')) return;
+  if (!confirm('באמת בטוח? אין דרך חזרה.')) return;
+  localStorage.removeItem(STORAGE_KEY);
+  state = JSON.parse(JSON.stringify(defaultState));
+  saveState();
+  recalcAll();
+  showToast('הכל נמחק');
+}
+
+// ===========================================================
+//   MODAL & UTILITIES
+// ===========================================================
+function openModal(html) {
+  document.getElementById('modalContent').innerHTML = html;
+  document.getElementById('modalOverlay').classList.add('active');
+}
+function closeModal() {
+  document.getElementById('modalOverlay').classList.remove('active');
+}
+document.getElementById('modalOverlay').addEventListener('click', (e) => {
+  if (e.target.id === 'modalOverlay') closeModal();
+});
+
+function showToast(msg) {
+  const t = document.createElement('div');
+  t.textContent = msg;
+  t.style.cssText = `
+    position: fixed; bottom: 20px; right: 50%; transform: translateX(50%);
+    background: var(--bg-elevated); color: var(--text);
+    padding: 10px 18px; border-radius: 6px;
+    border: 1px solid var(--accent);
+    z-index: 200; font-size: 13px; font-weight: 500;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+  `;
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 2200);
+}
+
+function recalcAll() {
+  const activePage = document.querySelector('.nav-item.active')?.dataset.page;
+  if (activePage) renderPage(activePage);
+  updateNowBox();
+}
+
+// ===========================================================
+//   INIT
+// ===========================================================
+renderToday();
+console.log('Student app ready');
+</script>
+
+</body>
+</html>
